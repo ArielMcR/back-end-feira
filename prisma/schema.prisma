@@ -1,0 +1,104 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+model Empresa {
+    id_empresa      Int       @id @default(autoincrement()) @map("id_empresa")
+    hash_empresa    String    @unique @map("hash_empresa")
+    nome_empresa    String    @map("nome_empresa")
+    cnpj_empresa    String    @map("cnpj_empresa")
+    status_ativo    Boolean   @map("status_ativo")
+    dt_hr_cadastro  DateTime? @default(now()) @map("dt_hr_cadastro")
+    dt_hr_alteracao DateTime? @default(now()) @map("dt_hr_alteracao")
+    dt_hr_exclusao  DateTime? @map("dt_hr_exclusao")
+
+    usuarios   Usuario[]
+    produtos   Produto[]
+    vendas     Venda[]
+    vendaItems VendaItem[]
+
+    @@map("tab_empresa")
+}
+
+model Usuario {
+    id_usuario      Int       @id @default(autoincrement()) @map("id_usuario")
+    hash_empresa    String    @map("hash_empresa")
+    nome_usuario    String    @map("nome_usuario")
+    email           String    @map("email")
+    senha           String    @map("senha")
+    role            String    @map("role")
+    dt_hr_cadastro  DateTime? @default(now()) @map("dt_hr_cadastro")
+    dt_hr_alteracao DateTime? @default(now()) @map("dt_hr_alteracao")
+    dt_hr_exclusao  DateTime? @map("dt_hr_exclusao")
+
+    empresa Empresa @relation(fields: [hash_empresa], references: [hash_empresa])
+    vendas  Venda[]
+
+    @@index([hash_empresa])
+    @@map("tab_usuario")
+}
+
+model Produto {
+    id_produto      Int       @id @default(autoincrement()) @map("id_produto")
+    hash_empresa    String    @map("hash_empresa")
+    nome_produto    String    @map("nome_produto")
+    vr_custo        Decimal   @map("vr_custo")
+    vr_venda        Decimal   @map("vr_venda")
+    status_ativo    Boolean   @map("status_ativo")
+    dt_hr_cadastro  DateTime? @default(now()) @map("dt_hr_cadastro")
+    dt_hr_alteracao DateTime? @default(now()) @map("dt_hr_alteracao")
+    dt_hr_exclusao  DateTime? @map("dt_hr_exclusao")
+
+    empresa Empresa     @relation(fields: [hash_empresa], references: [hash_empresa])
+    items   VendaItem[]
+
+    @@index([hash_empresa])
+    @@map("tab_produto")
+}
+
+model Venda {
+    id_venda        Int       @id @default(autoincrement()) @map("id_venda")
+    hash_empresa    String    @map("hash_empresa")
+    id_usuario      Int       @map("id_usuario")
+    vr_total        Decimal   @map("vr_total")
+    status_venda    String    @map("status_venda")
+    forma_pagamento String    @map("forma_pagamento")
+    dt_hr_cadastro  DateTime? @default(now()) @map("dt_hr_cadastro")
+    dt_hr_alteracao DateTime? @default(now()) @map("dt_hr_alteracao")
+    dt_hr_exclusao  DateTime? @map("dt_hr_exclusao")
+
+    empresa Empresa     @relation(fields: [hash_empresa], references: [hash_empresa])
+    usuario Usuario     @relation(fields: [id_usuario], references: [id_usuario])
+    items   VendaItem[]
+
+    @@index([hash_empresa])
+    @@index([id_usuario])
+    @@map("tab_venda")
+}
+
+model VendaItem {
+    id_venda_item   Int       @id @default(autoincrement()) @map("id_venda_item")
+    id_venda        Int       @map("id_venda")
+    id_produto      Int       @map("id_produto")
+    hash_empresa    String    @map("hash_empresa")
+    quantidade      Int       @map("quantidade")
+    vr_unitario     Decimal   @map("vr_unitario")
+    vr_total_item   Decimal   @map("vr_total_item")
+    dt_hr_cadastro  DateTime? @default(now()) @map("dt_hr_cadastro")
+    dt_hr_alteracao DateTime? @default(now()) @map("dt_hr_alteracao")
+    dt_hr_exclusao  DateTime? @map("dt_hr_exclusao")
+
+    venda   Venda   @relation(fields: [id_venda], references: [id_venda])
+    produto Produto @relation(fields: [id_produto], references: [id_produto])
+    empresa Empresa @relation(fields: [hash_empresa], references: [hash_empresa])
+
+    @@index([id_venda])
+    @@index([id_produto])
+    @@index([hash_empresa])
+    @@map("tab_venda_item")
+}
